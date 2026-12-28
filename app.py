@@ -3,6 +3,7 @@ import pandas as pd
 from datetime import datetime
 import hmac
 import hashlib
+import secrets
 
 
 # Configuração da página limpa
