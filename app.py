@@ -1,10 +1,50 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime
+import hmac
+import hashlib
+
 
 # Configuração da página limpa
 st.set_page_config(page_title="Controle de Estoque", layout="wide")
 
+# Controle de acesso
+if "usuario_logado" not in st.session_state:
+    st.session_state.usuario_logado = None
+
+if st.session_state.usuario_logado is None:
+    st.title("🔐 Acesso ao Controle de Estoque")
+
+    with st.form("form_login"):
+        email = st.text_input("E-mail corporativo")
+        senha = st.text_input("Senha", type="password")
+        entrar = st.form_submit_button("Entrar")
+
+    if entrar:
+        email = email.strip().lower()
+        usuarios = st.secrets.get("usuarios", {})
+
+        if email in usuarios:
+            senha_correta = hmac.compare_digest(
+                hashlib.sha256(senha.encode()).hexdigest(),
+                usuarios[email]
+            )
+        else:
+            senha_correta = False
+
+        if senha_correta:
+            st.session_state.usuario_logado = email
+            st.rerun()
+        else:
+            st.error("E-mail ou senha incorretos.")
+
+    st.stop()
+
+st.sidebar.write(f"Usuário: {st.session_state.usuario_logado}")
+
+if st.sidebar.button("Sair"):
+    st.session_state.usuario_logado = None
+    st.rerun()
 # Título do topo com o emoji da caixinha
 st.title("📦 Sistema de Controle de Estoque")
 
